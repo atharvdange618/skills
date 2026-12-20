@@ -1,0 +1,61 @@
+# skills
+
+Agent skills I use to audit a codebase before it ships. They work in Claude Code, OpenCode, Codex, Cursor, and any other agent the `skills` CLI supports.
+
+## Install
+
+```bash
+npx skills add atharvdange618/skills
+```
+
+Install a single skill:
+
+```bash
+npx skills add atharvdange618/skills --skill ux-laws
+```
+
+Or install the whole set as a Claude Code plugin:
+
+```bash
+claude plugin marketplace add atharvdange618/skills
+claude plugin install atharv-skills@atharvdange
+```
+
+Plugin skills are prefixed with the plugin name, so `/ux-laws` becomes `/atharv-skills:ux-laws`. The `npx skills` route keeps the bare names.
+
+## Skills
+
+| Skill | What it does |
+|---|---|
+| `app-patterns` | Audits how an app behaves: optimistic updates, caching, autosave, debounce, undo, command palette, shortcuts, bulk actions, filters, error recovery, mobile sheets, safe areas, OTP autofill. |
+| `delete-comment` | Categorises every code comment as Tautology, Excuse, Stale or Decision Record, deletes the noise, and moves decision records into ADRs. |
+| `launch-checklist` | Pre-launch audit covering legal pages, 404s, analytics, forms, secrets, security headers, error monitoring, plus security checks that switch on by feature. |
+| `perf-review` | Profiling-first runtime performance audit. Finds the slowest spots and classifies each against cache, data structure, async and data-oriented patterns before changing anything. |
+| `pr-audit` | Reviews a GitHub PR end to end: spec and standards, over-engineering, and conventions-doc passes, deduped into one review with inline comments. |
+| `remove-vibecode` | Finds the visual and copy tells that make a React, Next.js or Tailwind app look AI-generated, then fixes the ones you pick. |
+| `repo-status` | Read-only status report built from recent and open PRs, open issues, roadmap files and context notes, ranked into next steps. |
+| `ux-laws` | Audits a React, Next.js or Tailwind codebase against 20 core UX laws and offers to fix the violations you pick. |
+
+Each skill finds, reports, asks, and only then edits. None of them change code without your approval.
+
+## Dependencies
+
+Every skill runs on its own. A few call other skills when they are installed and skip that pass when they are not:
+
+- `launch-checklist` delegates to `seo`, `web-quality-audit` and an accessibility audit skill when installed. Otherwise it checks those areas itself or marks them "not checked".
+- `pr-audit`'s over-engineering pass is defined inside the skill. The `ponytail` label is just the pass name, and no extra plugin is needed.
+- `app-patterns` mentions `remove-vibecode` and `ux-laws` as sibling audits. All three ship in this repo.
+
+## Notes
+
+`repo-status` sets `model: haiku` and `context: fork` in its frontmatter. Both are Claude Code fields. Other agents ignore them. Delete those two lines if you would rather have the skill run on your default model.
+
+`.claude-plugin/plugin.json` has no `version` field on purpose. Without one, Claude Code tracks the plugin by commit SHA, so every push reaches plugin users without a manual bump. Add a semver `version` if you ever submit the plugin to a directory.
+
+## Author
+
+Atharv Dange ([GitHub](https://github.com/atharvdange618), [X](https://x.com/atharvdangedev))
+
+## License
+
+MIT

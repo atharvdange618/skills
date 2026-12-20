@@ -1,0 +1,33 @@
+{
+  "$schema": "https://code.claude.com/schemas/marketplace.json",
+  "name": "atharvdange",
+  "owner": {
+    "name": "Atharv Dange",
+    "url": "https://github.com/atharvdange618"
+  },
+  "metadata": {
+    "description": "Audit and workflow skills for shipping web and mobile apps: UX laws, AI-looking UI, app behavior, performance, PR review, launch checks."
+  },
+  "plugins": [
+    {
+      "name": "atharv-skills",
+      "source": "./",
+      "description": "Eight skills that audit a codebase before it ships: UX laws, generic AI UI patterns, app behavior, runtime performance, PR review, launch readiness, comment hygiene, and repo status.",
+      "author": {
+        "name": "Atharv Dange",
+        "url": "https://github.com/atharvdange618"
+      },
+      "homepage": "https://github.com/atharvdange618/skills",
+      "repository": "https://github.com/atharvdange618/skills",
+      "license": "MIT",
+      "keywords": [
+        "skills",
+        "code-review",
+        "ux",
+        "performance",
+        "launch-checklist",
+        "pr-review"
+      ]
+    }
+  ]
+}
