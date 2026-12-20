@@ -1,5 +1,7 @@
 # skills
 
+[![skills.sh](https://skills.sh/b/atharvdange618/skills)](https://skills.sh/atharvdange618/skills)
+
 Agent skills I use to audit a codebase before it ships. They work in Claude Code, OpenCode, Codex, Cursor, and any other agent the `skills` CLI supports.
 
 ## Install
