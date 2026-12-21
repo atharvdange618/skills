@@ -34,6 +34,7 @@ Plugin skills are prefixed with the plugin name, so `/ux-laws` becomes `/atharv-
 | `launch-checklist` | Pre-launch audit covering legal pages, 404s, analytics, forms, secrets, security headers, error monitoring, plus security checks that switch on by feature. |
 | `perf-review` | Profiling-first runtime performance audit. Finds the slowest spots and classifies each against cache, data structure, async and data-oriented patterns before changing anything. |
 | `pr-audit` | Reviews a GitHub PR end to end: spec and standards, over-engineering, and conventions-doc passes, deduped into one review with inline comments. |
+| `project-docs` | Generates or refreshes a project's `docs/` folder: architecture, system design, database design, tech stack, product docs, a decisions log backfilled from git history, and personal project learnings. |
 | `remove-vibecode` | Finds the visual and copy tells that make a React, Next.js or Tailwind app look AI-generated, then fixes the ones you pick. |
 | `repo-status` | Read-only status report built from recent and open PRs, open issues, roadmap files and context notes, ranked into next steps. |
 | `ux-laws` | Audits a React, Next.js or Tailwind codebase against 20 core UX laws and offers to fix the violations you pick. |
