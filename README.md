@@ -2,7 +2,7 @@
 
 [![skills.sh](https://skills.sh/b/atharvdange618/skills)](https://skills.sh/atharvdange618/skills)
 
-Agent skills I use to audit a codebase before it ships. They work in Claude Code, OpenCode, Codex, Cursor, and any other agent the `skills` CLI supports.
+Agent skills I use to audit a codebase before it ships, plus the video edit grammar I use when cutting footage. They work in Claude Code, OpenCode, Codex, Cursor, and any other agent the `skills` CLI supports.
 
 ## Install
 
@@ -38,8 +38,9 @@ Plugin skills are prefixed with the plugin name, so `/ux-laws` becomes `/atharv-
 | `remove-vibecode` | Finds the visual and copy tells that make a React, Next.js or Tailwind app look AI-generated, then fixes the ones you pick. |
 | `repo-status` | Read-only status report built from recent and open PRs, open issues, roadmap files and context notes, ranked into next steps. |
 | `ux-laws` | Audits a React, Next.js or Tailwind codebase against 20 core UX laws and offers to fix the violations you pick. |
+| `video-edit-grammar` | Picks and applies 20 editing techniques for cuts, movement, sound, and look: J-cut, L-cut, match cut, jump cut, punch-in, speed ramp, masking, and the rest. |
 
-Each skill finds, reports, asks, and only then edits. None of them change code without your approval.
+The audit skills find, report, ask, and only then edit. They leave code unchanged until you approve. `video-edit-grammar` chooses the cut, then builds it with the stack already in use.
 
 ## Dependencies
 
@@ -48,6 +49,7 @@ Every skill runs on its own. A few call other skills when they are installed and
 - `launch-checklist` delegates to `seo`, `web-quality-audit` and an accessibility audit skill when installed. Otherwise it checks those areas itself or marks them "not checked".
 - `pr-audit`'s over-engineering pass is defined inside the skill. The `ponytail` label is just the pass name, and no extra plugin is needed.
 - `app-patterns` mentions `remove-vibecode` and `ux-laws` as sibling audits. All three ship in this repo.
+- `video-edit-grammar` hands render and assets to `hyperframes`, `media-use`, or `famous-reel-editor` when those are installed. Otherwise it uses ffmpeg.
 
 ## Notes
 

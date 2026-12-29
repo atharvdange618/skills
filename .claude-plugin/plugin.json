@@ -1,6 +1,6 @@
 {
   "name": "atharv-skills",
-  "description": "Nine skills that audit a codebase before it ships: UX laws, generic AI UI patterns, app behavior, runtime performance, PR review, launch readiness, comment hygiene, repo status, and project documentation.",
+  "description": "Ten skills: nine that audit a codebase before it ships, plus video edit grammar for cuts, movement, sound, and look.",
   "author": {
     "name": "Atharv Dange",
     "url": "https://github.com/atharvdange618"
@@ -14,6 +14,7 @@
     "ux",
     "performance",
     "launch-checklist",
-    "pr-review"
+    "pr-review",
+    "video-editing"
   ]
 }
