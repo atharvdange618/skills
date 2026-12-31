@@ -4,7 +4,7 @@ description: Audit a React/Next.js/Tailwind or React Native/Expo codebase for ge
 license: MIT
 metadata:
   author: Atharv
-  version: "1.2"
+  version: "1.3"
 ---
 
 # Remove Vibecode
@@ -44,6 +44,10 @@ This skill is a grep-driven audit, not a vibe check. Every pattern below has a c
 | Serif italic accents | `italic` class on a single `<span>` inside an otherwise sans-serif heading | Copied from a specific popular landing-page template; on a project with no other serif usage it looks like a leftover, not a choice | Either commit to a real serif presence in the type system, or drop the one-off italic word — a single accent with no system behind it reads as decoration |
 | Decorative monospace | `font-mono` on headings, nav labels, buttons, or marketing copy (anything that isn't code, an ID, a key, or a number) | Mono became shorthand for "developer tool" aesthetic, so it lands on labels with no technical content | Keep mono for code, IDs, and numbers read digit by digit. Everything else goes back to the text face |
 | Unbalanced headline wraps | `<h1>`–`<h3>` or heading components without `text-balance` (or `text-wrap: balance` in CSS), then check the rendered hero for a one-word last line | A lone word on the last line reads as unset type, the kind a designer fixes and a generator never looks at | Add `text-balance` to headings; for a stubborn hero line, rewrite the copy rather than force a `<br>` that breaks at other widths |
+| Hairline between every row | A `border-b` or `<hr>` between settings rows, list items, or sibling cards, with the same gap above and below | Dividers plus even spacing make a generated list. Grouping comes from space | Drop the routine divider. Keep a tight inner gap and a larger gap between groups. Keep a hairline only where spacing cannot show alignment, such as under a table header |
+| Inline code as large as body | `code` or `font-mono` inside a paragraph at the same `font-size` as the surrounding text | Monospace glyphs read heavier and wider, so the line looks patchy | Step inline code down 1 to 2px, about `0.875em` |
+| Literal ellipsis | Truncated strings that end in hardcoded `"..."` or `"…"` | The cut does not follow the container, so a resize leaves leftover dots or overflow | Use `text-overflow: ellipsis` or `-webkit-line-clamp`. Do not bake the dots into the string |
+| Prose stretched full width | Long paragraphs or docs with no `max-width` in `ch` | Lines past about 75 characters make the eye lose the return sweep | Cap Latin prose at `45ch` to `65ch`. App panels can stay wider when the copy is labels and values, not paragraphs |
 | Emoji headings | An emoji character (`[\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}]`) inside `<h1>`–`<h6>` or a heading component's children | Emoji-as-icon in prose UI reads as unedited AI output more than almost anything else on this list | If it needs an icon, use an actual icon component sized and colored to match the type system. If it doesn't need one, remove it |
 
 ### Layout & components
@@ -77,6 +81,10 @@ This skill is a grep-driven audit, not a vibe check. Every pattern below has a c
 | Em dashes everywhere | `—` in `.tsx`/`.mdx`/copy files | Extremely common in LLM-generated prose; a page with several is a strong tell the copy was never edited by a human pass | Rewrite as two sentences, or use a comma/colon depending on what the sentence needs |
 | Generic buzzword copy | Case-insensitive: `seamless`, `cutting-edge`, `unlock`, `elevate`, `supercharge`, `revolutionize`, `game-chang`, `next-level`, `effortless(ly)` | Says nothing concrete about what the product does; interchangeable with any other product's copy | Replace with a specific claim: what it actually does, for whom, with what number attached if there is one. If the sentence works with a competitor's name swapped in, it needs a rewrite |
 | Vague headlines | Read every `<h1>` and section `<h2>`: "Build faster", "The future of X", "Everything you need", "Work smarter" | A headline that fits any product tells the reader nothing about this one | Name the specific thing: what it does, for whom, or a number. Swap test: if a competitor could use the line unchanged, rewrite it |
+| Vague controls | Buttons or links labelled `OK`, `Submit`, `Learn more`, `Click here`, or a dialog titled `Are you sure?` | The reader has to guess what happens next | Name the action and the object: `Save changes`, `Delete folder`, `Read the export guide`. Confirm buttons name both outcomes |
+| Wrong destructive verb | `Remove` on a permanent delete, `Delete` on leaving a project or detaching a member, `Delete` on archive | The verb promises the wrong recovery | `Delete` destroys. `Remove` detaches and leaves the record. `Archive` hides and keeps it restorable |
+| Placeholder as the only label | Inputs whose only name is the placeholder | The name disappears on the first keystroke | Give every field a visible label. Use the placeholder for an example of the format |
+| Success padding | `Successfully saved`, `Your changes have been saved successfully!` | The extra words add no information the UI does not already show | Reuse the button words: `Changes saved`. Drop `Successfully` |
 | Redundant AI-generated comments | Comments that restate the line below them (`// this is a button component`, `// increment the counter`) | Adds noise without adding information a reader couldn't get from the code itself | Delete them. Keep a comment only where it explains something the code can't (a workaround, a non-obvious constraint) |
 
 ## React Native / Expo

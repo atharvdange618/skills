@@ -1,10 +1,10 @@
 ---
 name: pr-audit
-description: "Review a GitHub pull request end to end: a spec-plus-standards pass, an over-engineering (ponytail) pass, and a conventions-doc audit, deduped and posted as one GitHub review with inline comments. Use when asked to review a PR or a branch before merge, when given a GitHub PR number or URL, or after opening a PR with gh pr create."
+description: "Review a GitHub pull request end to end: a spec-plus-standards pass, an over-engineering (ponytail) pass, and a conventions-doc audit, deduped, ranked P0 to P2, and posted as one GitHub review with inline comments. Every finding needs a file:line and a concrete failure. Use when asked to review a PR or a branch before merge, when given a GitHub PR number or URL, or after opening a PR with gh pr create."
 license: MIT
 metadata:
   author: Atharv
-  version: "1.0"
+  version: "1.1"
 ---
 
 # PR review
@@ -44,6 +44,10 @@ Tell each pass to skip line-by-line review of generated files, lockfiles, and co
 
 The **spec** is the PR description. Follow-ups it explicitly defers are not scope creep. If the description is empty, say so and let the spec pass report against the commit messages alone.
 
+Run the checks the repo already has: typecheck, lint, and the tests that cover the changed files. Do not download tools the repo does not use. Put the commands and results in the summary. If a check fails, that failure is a finding.
+
+If the diff touches `.ts` or `.tsx`, each pass that can raise a React or TypeScript issue also reads `references/react-ts.md`.
+
 ## 2. Run the three passes in parallel
 
 Spawn three `general-purpose` subagents in one message. Each gets the diff command, the commit list, its brief below, and a 400-word cap. Each returns findings one per line as `file:line, one sentence`.
@@ -54,9 +58,21 @@ Spawn three `general-purpose` subagents in one message. Each gets the diff comma
 
 **conventions brief:** Read every standards doc found in step 0 in full first. Then check the diff against each rule. Report each break as `file:line, [doc] rule, what is wrong`. A documented repo rule beats generic advice; where the codebase's real practice contradicts a stale doc, say so and side with the code. Fold in the **DB and performance** and **accessibility** lenses.
 
-## 3. Dedupe and rank
+## 3. Dedupe, prove, and rank
 
-Collapse findings that more than one pass caught into one, keeping the sharpest wording. Rank within each pass, most severe first. Keep the pass tag on every finding so the reader sees which lens raised it.
+Collapse findings that more than one pass caught into one, keeping the sharpest wording. Keep the pass tag on every finding so the reader sees which lens raised it.
+
+Drop a finding that has no `file:line` or no concrete failure, failing input, or call site. Drop formatting that lint or the formatter already enforces. Merge findings that share a root cause.
+
+Rank every kept finding:
+
+| Severity | Meaning |
+|---|---|
+| P0 | Data loss, crash, security hole, leaked secret, or a broken core requirement |
+| P1 | Real bug, broken contract, or a proven architecture or performance violation |
+| P2 | Small simplification or optional cleanup |
+
+Any P0 or P1 makes the verdict `Block`. P2 alone never blocks. The review event stays `COMMENT` unless the user says otherwise.
 
 Split the set: anything with a clean `file:line` anchor becomes an inline comment; cross-file patterns, judgement notes, and deploy concerns go in the summary only.
 
@@ -67,9 +83,9 @@ One `POST repos/<owner>/<repo>/pulls/<n>/reviews` call with `event: COMMENT` (ne
 - `commit_id` is the PR head SHA. Each comment needs `path`, `line` (a line present in the diff, added or context), `side: "RIGHT"`, `body`.
 - Build the payload as a file and pass `--input`. A bad line number rejects the whole review, so verify anchors against the post-image file with `git show pr-<n>:<path> | grep -n`.
 - In Git Bash, drop the leading slash on `gh api` paths (`repos/...`, not `/repos/...`) or the shell rewrites it to a filesystem path.
-- Tag each inline comment with its pass: `[spec]`, `[standards]`, `[ponytail]`, `[conventions]`, `[security]`, `[tests]`, `[perf]`, `[a11y]`.
+- Tag each inline comment with its severity and pass: `[P1][spec]`, `[P2][ponytail]`.
 
-The summary body: what works in one paragraph, then findings grouped `Worth fixing before merge` / `Standards and conventions` / `Over-engineering` / `Notes, not blockers`. Plain sentences, active voice, no em dashes. No "Generated with Claude Code" footer, no Co-Authored-By, no AI attribution of any kind.
+The summary body: what works in one paragraph, then findings grouped `P0` / `P1` / `P2`. End with the checks you ran and a verdict of `Pass` or `Block`. Plain sentences, active voice, no em dashes. No "Generated with Claude Code" footer, no Co-Authored-By, no AI attribution of any kind.
 
 After posting, give the user the review URL and a three-line readout.
 
@@ -87,8 +103,9 @@ Fold these into the pass named in step 2. They are the checks the repo docs do n
 
 **DB and performance:** a query per row where one join would do; where the repo uses soft deletes, a read of a soft-deletable table with no deleted filter, which for a left join belongs in the ON clause; a missing index on a new filter or foreign key; a transaction that wraps a network call; a list endpoint with no pagination.
 
-**accessibility:** for UI diffs, keyboard reach and focus order, labels on controls, alt text, color as the only signal, live-region announcements for async state. Not optional on frontend changes.
+**accessibility:** for UI diffs, keyboard reach and focus order, labels on controls, alt text, color as the only signal, live-region announcements for async state. Also: a submit button left disabled with no explanation, missing `:focus-visible`, a dialog that does not move focus in and back, and a tap target under 44px. Not optional on frontend changes.
 
 ## References
 
 - `references/smells.md`: the Fowler code-smell baseline for the spec + standards pass.
+- `references/react-ts.md`: React and TypeScript checks, read when the diff touches `.ts` or `.tsx`.

@@ -4,7 +4,7 @@ description: Pre-launch audit for a website, web app, Expo mobile app, or Node/E
 license: MIT
 metadata:
   author: Atharv
-  version: "1.6"
+  version: "1.7"
 ---
 
 # Launch Checklist
@@ -21,6 +21,7 @@ Same shape as `/ux-laws` and `/remove-vibecode`: find, report, ask, fix only wha
    - `web-quality-audit` (if installed): performance (including page load speed and image optimization), mobile layout, broken links, general best practices
    - an accessibility audit skill (if installed, e.g. `design:accessibility-review`): alt text, contrast, keyboard access, labels
    If the site is deployed, prefer auditing the live URL over reading source, since that catches build and hosting problems too.
+   If an accessibility skill is not installed, still check tap targets, labels, `:focus-visible`, dialog focus, and form errors against `~/.claude/docs/ui.md`. Do not mark those "not checked" just because a third-party skill is missing.
 3. **Gap checks.** Work through the tables below against the repo. Rows marked *web* don't apply to a mobile-only or API-only repo. Rows in **Expo / store ship gate** run only when `package.json` depends on `expo` or `react-native`.
 4. **Report.** One table: item, status (pass / fail / needs a decision), file or evidence, one-line note. Put the delegated skills' findings in the same table so the user sees one list. Order by launch risk: security and broken things first, polish last. For Expo, put the OTA-vs-binary verdict in that table before any polish rows.
 5. **Ask.** Confirm scope before editing: all fails, a subset, or report only. Do not run `eas update` or `eas build` unless the user asked to ship.
@@ -32,7 +33,7 @@ Same shape as `/ux-laws` and `/remove-vibecode`: find, report, ask, fix only wha
 |---|---|---|
 | Secrets in client code | Grep for API keys, `sk_`, `secret`, and `NEXT_PUBLIC_*` / `VITE_*` / `EXPO_PUBLIC_*` vars that hold private values. Anything in a mobile bundle is public too | Only public-safe values reach the browser or app; `.env` is in `.gitignore` |
 | HTTPS and security headers | Check `next.config.*`, `vercel.json`, `proxy.ts`, or hosting config for HSTS, CSP, `X-Content-Type-Options`, `Referrer-Policy` | Headers set in config, HTTP redirects to HTTPS |
-| Forms | Find every `<form>` or submit handler. Check validation, loading state, success state, error toast, and that it hits a real endpoint | Each form has all four states and a test or a manual run against the real backend. With custom auth, password fields have a show/hide toggle (Clerk ships one) |
+| Forms | Find every `<form>` or submit handler. Check validation, loading state, success state, error toast, and that it hits a real endpoint. Submit the form empty | Each form has all four states and a test or a manual run against the real backend. The submit button stays enabled and explains what is missing. With custom auth, password fields have a show/hide toggle (Clerk ships one) |
 | Custom 404 (*web*) | `app/not-found.tsx`, `pages/404.tsx`, or the host's fallback | Exists, matches the site, links back home |
 | Error monitoring | Look for Sentry, PostHog, or similar init | Production errors reach somewhere the user will see them |
 | Analytics | Look for the analytics script or SDK | Installed, fires only in production, and the user knows which tool it is. UTM params from a test link show up in the tool (no redirect strips them) |
@@ -45,7 +46,7 @@ Same shape as `/ux-laws` and `/remove-vibecode`: find, report, ask, fix only wha
 | Mobile responsive (*web*) | Open the site at 375px and at a desktop width, live URL preferred. Check for horizontal scrolling, overlapping or clipped content, and tap targets under about 44px | No horizontal scroll at 375px, content reflows without overlap, nav and primary actions stay reachable and tappable. Detailed layout findings come from `web-quality-audit`; don't repeat its checks |
 | Image optimization (*web*) | Delegate to `web-quality-audit` for findings and the `performance` skill for fixes. Check the live page weight and the formats actually served | Images compressed and correctly sized: WebP or AVIF with fallbacks, `srcset` where sizes vary, no oversized hero or above-fold image. Budgets live in `performance`; this row reports the verdict against them, it does not restate them |
 | Page load speed (*web*) | Delegate to `web-quality-audit` on the live URL when deployed, else a local production build. Record LCP, CLS, and total page weight | Meets the `performance` budgets, with LCP under 2.5s as the `web-quality-audit` bar. `perf-review` covers runtime cost, not loading, so don't use it for this row |
-| Destructive actions | Find delete, cancel, archive, and other destructive actions in the UI | Reversible ones (archive, delete to trash) happen at once with Undo (`app-patterns`). Irreversible ones ask for confirmation, name what will be lost, and show an error if they fail |
+| Destructive actions | Find delete, cancel, archive, and other destructive actions in the UI | Reversible ones (archive, delete to trash) happen at once with Undo (`app-patterns`). Irreversible ones ask for confirmation, name the object, name what will be lost with a count when there is one, and put both outcomes on the buttons (`Keep folder` / `Delete folder`). `Are you sure?` with `Cancel` / `OK` fails. `Cancel` next to `Cancel subscription` fails. They show an error if they fail |
 | Social proof (*web*) | Testimonials, ratings, logos, user counts on the marketing or signup page | Proof sits next to the CTA it supports. Numbers are specific and come from real data or a source the user provided. Invented names, ratings, or counts fail. A portfolio with no proof marks this "needs a decision" |
 | Scarcity and urgency | Seat counts, stock, cohort caps, launch deadlines, countdown timers | Skip if the page shows no limit or timer. A limit shown in the UI matches live data. At zero the action closes or becomes a waitlist. A timer that resets on refresh fails |
 | Pricing honesty | Pricing page, strikethrough prices, "was" amounts | A crossed-out price is a real price that was charged, or the row is skipped. Invented anchors fail |
