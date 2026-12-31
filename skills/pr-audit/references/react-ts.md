@@ -7,6 +7,9 @@ Read this when the diff touches `.ts` or `.tsx`. The repo's own `AGENTS.md` or `
 - API responses, `JSON.parse`, storage, URL params, `postMessage`, and webhook payloads stay `unknown` until narrowed. An `as SomeType` or `any` at those edges is a finding.
 - Mutually exclusive UI state (`idle` / `loading` / `error` / `ready`) belongs in a discriminated union, not an optional-property blob.
 - Prefer `satisfies` over `as` when the goal is to keep inference. Prefer `as const` unions over `enum` for simple string sets.
+- In a `switch` default over a union, assign the value to `never` so a new variant fails the build.
+- Parse with the repo's schema library and infer the type from the schema. A hand-written guard that can lie is a finding.
+- Keep `T[]` while every operation stays total. Flag `!`, `arr[0] as T`, and "should never happen" throws that a stronger type would remove.
 
 ## React state, effects, hydration
 

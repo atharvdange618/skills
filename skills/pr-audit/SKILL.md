@@ -4,7 +4,7 @@ description: "Review a GitHub pull request end to end: a spec-plus-standards pas
 license: MIT
 metadata:
   author: Atharv
-  version: "1.1"
+  version: "1.2"
 ---
 
 # PR review
@@ -48,6 +48,8 @@ Run the checks the repo already has: typecheck, lint, and the tests that cover t
 
 If the diff touches `.ts` or `.tsx`, each pass that can raise a React or TypeScript issue also reads `references/react-ts.md`.
 
+Find the one fact the change is safe because of. Listing callers is not enough. Read past grep: the library source at the pinned version, teardown and unmount order, a JSON field, a DB column, a wire format, a feature flag, code three hops downstream. Prove that fact by running a small script or test against the real code. If you cannot run it, mark it unproven. Put the fact, the proof or `unproven`, and the risks you checked and cleared in the summary.
+
 ## 2. Run the three passes in parallel
 
 Spawn three `general-purpose` subagents in one message. Each gets the diff command, the commit list, its brief below, and a 400-word cap. Each returns findings one per line as `file:line, one sentence`.
@@ -85,7 +87,7 @@ One `POST repos/<owner>/<repo>/pulls/<n>/reviews` call with `event: COMMENT` (ne
 - In Git Bash, drop the leading slash on `gh api` paths (`repos/...`, not `/repos/...`) or the shell rewrites it to a filesystem path.
 - Tag each inline comment with its severity and pass: `[P1][spec]`, `[P2][ponytail]`.
 
-The summary body: what works in one paragraph, then findings grouped `P0` / `P1` / `P2`. End with the checks you ran and a verdict of `Pass` or `Block`. Plain sentences, active voice, no em dashes. No "Generated with Claude Code" footer, no Co-Authored-By, no AI attribution of any kind.
+The summary body: what works in one paragraph, then the one safety fact (proven or unproven), then findings grouped `P0` / `P1` / `P2`, then risks checked and cleared. End with the checks you ran and a verdict of `Pass` or `Block`. Plain sentences, active voice, no em dashes. No "Generated with Claude Code" footer, no Co-Authored-By, no AI attribution of any kind.
 
 After posting, give the user the review URL and a three-line readout.
 

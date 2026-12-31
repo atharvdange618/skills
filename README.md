@@ -30,10 +30,10 @@ Plugin skills are prefixed with the plugin name, so `/ux-laws` becomes `/atharv-
 | Skill | What it does |
 |---|---|
 | `app-patterns` | Audits how an app behaves: optimistic updates, caching, autosave, debounce, undo, uploads, streaming, pending navigation, background jobs, onboarding, defaults, forms, dialogs, command palette, shortcuts, bulk actions, filters, error recovery, mobile sheets, safe areas, OTP autofill. |
-| `delete-comment` | Categorises every code comment as Tautology, Excuse, Stale or Decision Record, deletes the noise, and moves decision records into ADRs. |
+| `delete-comment` | Categorises every code comment as Tautology, Excuse, Stale, Decision Record, or Constraint, deletes the noise, moves decisions into ADRs, and offers a type, test, or lint in place of a constraint comment. |
 | `launch-checklist` | Pre-launch audit covering legal pages, 404s, analytics, forms, secrets, security headers, error monitoring, proof and pricing honesty, security checks that switch on by feature, and for Expo whether a change can ship as an OTA or needs a new store binary. |
 | `perf-review` | Profiling-first runtime performance audit. Finds the slowest spots and classifies each against cache, data structure, async and data-oriented patterns before changing anything. |
-| `pr-audit` | Reviews a GitHub PR end to end: spec and standards, over-engineering, and conventions-doc passes, deduped, ranked P0 to P2, and posted as one review with inline comments. Every finding needs proof. |
+| `pr-audit` | Reviews a GitHub PR end to end: spec and standards, over-engineering, and conventions-doc passes, deduped, ranked P0 to P2, and posted as one review with inline comments. Every finding needs proof. The review also names the one fact the change is safe because of, and proves it by running code when it can. |
 | `project-docs` | Generates or refreshes a project's `docs/` folder: architecture, system design, database design, tech stack, product docs, a decisions log backfilled from git history, and personal project learnings. |
 | `remove-vibecode` | Finds the visual, type, and copy tells that make a React, Next.js, Tailwind, or React Native/Expo app look AI-generated, then fixes the ones you pick. |
 | `repo-status` | Read-only status report built from recent and open PRs, open issues, roadmap files and context notes, ranked into next steps. |
