@@ -1,10 +1,10 @@
 ---
 name: app-patterns
-description: Audit how a web app, Expo app, or SaaS dashboard behaves (optimistic updates, caching, autosave, debounce, undo, command palette, shortcuts, bulk actions, filters, error recovery, mobile sheets, safe areas, OTP autofill) and offer to fix the gaps the user picks. Triggers on /app-patterns, and when the user says an app feels slow or laggy to use, asks which UX patterns it is missing, or wants a power-user or SaaS patterns pass.
+description: Audit how a web app, Expo app, or SaaS dashboard behaves (optimistic updates, caching, autosave, debounce, undo, uploads, streaming, pending navigation, background jobs, onboarding, defaults, command palette, shortcuts, bulk actions, filters, error recovery, mobile sheets, safe areas, OTP autofill) and offer to fix the gaps the user picks. Triggers on /app-patterns, and when the user says an app feels slow or laggy to use, asks which UX patterns it is missing, or wants a power-user or SaaS patterns pass.
 license: MIT
 metadata:
   author: Atharv
-  version: "1.1"
+  version: "1.3"
 ---
 
 # App Patterns Audit
@@ -15,24 +15,45 @@ Same shape as the other audits: find, report, ask, fix only what's approved.
 
 ## Workflow
 
-1. **Context.** Read `package.json` and the routing layout. Note the platform (web, Expo, or both), the data layer (TanStack Query, SWR, RSC, raw `fetch`), and which UI libraries are installed (cmdk, Radix, @gorhom/bottom-sheet, expo-image). Then list the features present: mutations, lists or tables, long forms, search, paid tiers, nested menus. Features decide which rows run; the "Applies when" column is the switch.
+1. **Context.** Read `package.json` and the routing layout. Note the platform (web, Expo, or both), the data layer (TanStack Query, SWR, RSC, raw `fetch`), and which UI libraries are installed (cmdk, Radix, @gorhom/bottom-sheet, expo-image). Then list the features present: mutations, lists or tables, long forms, search, file uploads, AI chat or generation, long jobs, item-to-item browsing, onboarding, settings defaults, paid tiers, nested menus. Features decide which rows run; the "Applies when" column is the switch.
 2. **Scan.** Work through every table below whose trigger matches. Skip `node_modules`, `.next`, `dist`, `build`. Many rows need you to read the component and judge, not grep; say which ones you judged.
 3. **Report.** One table: pattern, status (pass / fail / needs a decision), file:line or component, one line on what the user hits because of it. Order by how often a user meets the gap: mutations and loading first, power-user extras last.
 4. **Ask.** Confirm scope before editing: all fails, a subset, or report only.
 5. **Fix.** Apply approved items with the libraries already installed. Run lint, typecheck, and tests.
-6. **Verify.** Run the app with the project's normal start command (argent on a device for Expo) and walk each changed flow: click the optimistic toggle with the network throttled, type in the debounced search and watch the network tab, delete and undo. Reading the diff proves none of these.
+6. **Verify.** Run the app with the project's normal start command (argent on a device for Expo) and walk each changed flow: click the optimistic toggle with the network throttled, type in the debounced search and watch the network tab, delete and undo, pick a file and leave the form unsaved, navigate away from a long job, leave a dirty form, try a default and then change it. Reading the diff proves none of these.
 
 ## Data and feedback
 
 | Pattern | Applies when | How to check | Pass when |
 |---|---|---|---|
-| Optimistic updates | Toggles, likes, reorders, inline edits, adding to a list | Mutation handlers that `await` the server before the UI changes; `useMutation` without `onMutate` | UI changes at once, rolls back and shows an error if the server refuses. Payments and irreversible actions still wait for the server |
-| Server cache | Any server data | Raw `useEffect` + `fetch`, or two data layers fetching the same thing | One cache layer. Revisiting a screen shows cached data at once and refetches in the background; `staleTime` set on purpose, not left at the default by accident. Refetches when the window regains focus and when the network comes back. Balances, stock counts, and anything where old data costs money skip the cached view and wait for fresh data |
-| Loading, empty, error | Every async list, card, or screen | Each `isLoading` / `isError` / empty array branch | Loading shows a skeleton shaped like the content, only for loads over ~300ms, built from the same component as the loaded state so nothing jumps when data lands. Empty state names the next action. Error says what failed and offers retry |
+| Optimistic updates | Toggles, likes, reorders, inline edits, adding to a list | Mutation handlers that `await` the server before the UI changes; `useMutation` without `onMutate` | UI changes at once, rolls back only that change and shows an error if the server refuses. Payments, bookings, and irreversible actions still wait for the server |
+| Server cache | Any server data | Raw `useEffect` + `fetch`, or two data layers fetching the same thing | One cache layer. Revisiting a screen shows cached data at once and refetches in the background without moving the page; `staleTime` set on purpose, not left at the default by accident. Refetches when the window regains focus and when the network comes back. Main screens persist that cache on the device, keyed per user, excluding passwords and payments, and wipe it on log out. Balances, stock counts, and anything where old data costs money skip the cached view and wait for fresh data |
+| Loading, empty, error | Every async list, card, or screen | Each `isLoading` / `isError` / empty array branch | Loading shows a skeleton that matches the real layout box for box, only for loads over ~300ms, built from the same component as the loaded state so nothing jumps when data lands. Each part appears as soon as its own data arrives. A full-page spinner fails this row. Empty state names the next action. Error says what failed and offers retry |
 | Autosave | Editors, long forms, settings with many fields | Forms with a single Save button at the bottom and no draft handling | Saves about 1s after typing stops, shows "Saving" / "Saved", and keeps a draft if the user leaves mid-edit |
-| Debounce | Search-as-you-type, filter inputs that hit the API | `onChange` handlers that call `fetch` or set a query key directly | Waits 200 to 300ms after the last keystroke, and drops the stale request (`AbortController` or query keys) so an old response never overwrites a new one |
+| Debounce | Search-as-you-type, filter inputs that hit the API | `onChange` handlers that call `fetch` or set a query key directly | Waits 200 to 300ms after the last keystroke, keeps the old results on screen until the new ones arrive, and drops the stale request (`AbortController` or query keys) so an old response never overwrites a new one |
 | Throttle | `scroll`, `resize`, `mousemove`, `pointermove` handlers doing work | Grep `addEventListener('scroll'` and friends | Work runs at most once per frame (`requestAnimationFrame`) on a passive listener, or the handler is replaced by `IntersectionObserver`, `ResizeObserver`, or CSS |
-| Double submit | Every submit or pay button, and any action that creates a record | Buttons that stay enabled while the request is pending; create requests with no `Idempotency-Key` header | Button disables and shows progress until the request settles. The client makes a UUID when the user starts the action and sends it as `Idempotency-Key` on every retry; our own API stores it (unique constraint) and returns the first result for a repeat. For payments, `launch-checklist` covers the provider side |
+| Pressed state and double submit | Every button; every submit or pay button, and any action that creates a record | Buttons with no pressed or `:active` state; buttons that stay enabled while the request is pending; create requests with no `Idempotency-Key` header | Every button shows a pressed state within 100ms (`ui.md`). Save and send ignore a second tap until the first finishes, show progress only after 1s, and work again if the request fails. The client makes a UUID when the user starts the action and sends it as `Idempotency-Key` on every retry; our own API stores it (unique constraint) and returns the first result for a repeat. For payments, `launch-checklist` covers the provider side |
+
+## Waits
+
+| Pattern | Applies when | How to check | Pass when |
+|---|---|---|---|
+| Upload on select | A form or composer that takes a file | Upload starts only on Save; selected files are public before the record exists | Upload starts as soon as the file is picked, while the user fills the rest of the form. Save attaches the file, or waits for the upload to finish. The file stays private until then. Files that never get saved are deleted |
+| Stream AI answers | Chat, generation, or any token stream | The UI waits for the full response; Stop only hides the client | The first tokens show within 1s. Scroll stays put unless the user is already at the bottom. Stop is visible, and it stops the request on the server too |
+| Step-by-step progress | Work that can take longer than 3s and has real stages | A spinner on a multi-step job; invented steps such as "Almost done"; a delay added so the wait looks thorough | Real steps tick off as they happen. Partial results show as soon as there are any. A step appears only when the work actually does it. Everyday actions such as opening a tab stay instant |
+| Prefetch the next items | Feeds, inboxes, galleries, any sequential item view | Opening the next item always starts from a blank load | While the user looks at one item, the start of the next 3 loads in the background. If the last load was slow, prefetch only 1. Drop prefetched items more than 5 behind |
+| Pending navigation | Pages that often take about a second | The current page unmounts into a blank or spinner as soon as the link is clicked | The current page stays up until the next one is ready. A thin bar appears on top after 300ms. A failed load says so and leaves the old page usable |
+| Time remaining | Waits longer than 10s | A spinner or looping bar with no remaining time and no current step | Remaining time comes from real progress and is rounded up. When time cannot be known, show the step the work is on |
+| Background jobs | Uploads, exports, and other long jobs | The job dies or disappears when the user changes page | The job keeps running across a page change. A small corner panel shows it, offers retry if it fails, and warns before the tab closes while it is still running |
+
+## Onboarding and defaults
+
+| Pattern | Applies when | How to check | Pass when |
+|---|---|---|---|
+| Keep what's theirs | Editors, drafts, trials, streaks, or any work the user can lose by leaving | Navigate away from a dirty form; trial or streak expiry with no warning | Leaving with unsaved work asks first, or autosave already kept a draft. A real expiry warns ahead of time and names what will be lost, plus one action to keep it |
+| Make it theirs first | Onboarding, first-run, paid plans | Paywall or account wall before the user has created anything; empty product with no starter | The user can name, fill, or tweak a workspace, project, or template before the paywall. Setup succeeds in under two minutes. Starter items are editable |
+| Sensible defaults | Settings, onboarding, booking, notifications | Empty timezone, units, or view on first run; paid add-ons or marketing boxes pre-checked | First run pre-selects the helpful option (timezone, recommended view, useful alerts). Every default is one click to change. Paid add-ons and marketing opt-ins start off |
+| Try before signup | Public site or app with a core action | First screen is email, card, phone, or company size | Needs a decision when the product cannot run without an account. Where it can: the visitor completes the core action first, then sees signup to save the result |
 
 ## Power users
 
@@ -71,11 +92,12 @@ Same shape as the other audits: find, report, ask, fix only what's approved.
 | Pattern | Applies when | How to check | Pass when |
 |---|---|---|---|
 | Safe triangle | Hover menus with nested submenus | Custom `onMouseEnter` / `onMouseLeave` menus | Moving the pointer diagonally toward a submenu keeps it open. Radix and Headless UI menus handle this; custom ones need a pointer-path check or a short close delay |
-| View transitions | List-to-detail navigation with a shared element (a card that becomes the page header) | Route changes that cut instantly between related screens | Needs a decision. Check what the installed React and Next versions support. Without them: `document.startViewTransition` for changes on one page, `@view-transition { navigation: auto; }` between pages, the same `view-transition-name` on the element in both views. Under 300ms, and off under reduced motion |
-| Prefetch | Links to likely next pages | `prefetch={false}` on `Link`; static routes forced dynamic | Prefetch left on for likely next pages; marketing and docs routes render static. Outside what the router already prefetches, a `<script type="speculationrules">` prerenders same-site links with `eagerness: "moderate"`, excluding logout and any link whose GET changes data or fires analytics. Read each excluded route; grep can't prove a GET is side-effect free |
+| View transitions | List-to-detail navigation with a shared element (a card that becomes the page header) | Route changes that cut instantly between related screens | Needs a decision. Check what the installed React and Next versions support. Without them: `document.startViewTransition` for changes on one page, `@view-transition { navigation: auto; }` between pages, the same `view-transition-name` on the element in both views. Under 300ms, and off under reduced motion. A screen that is already ready shows at once. If it is not ready, show a skeleton |
+| Prefetch | Links to likely next pages | `prefetch={false}` on `Link`; static routes forced dynamic | Prefetch left on for likely next pages; marketing and docs routes render static. Outside what the router already prefetches, a `<script type="speculationrules">` prerenders same-site links with `eagerness: "moderate"`, excluding logout and any link whose GET changes data or fires analytics. On touch, start the prefetch on contact and cancel it if the finger moves. Read each excluded route; grep can't prove a GET is side-effect free |
 
 ## Rules
 
 - "Needs a decision" is a valid status. A three-screen app has no use for a command palette or bulk actions; report the row and move on.
 - Build with what's installed. Adding a package (cmdk, a bottom sheet, blurhash tooling) needs the user's yes first, with what it does and why it beats writing it by hand.
 - Animation and visual details for these patterns follow `~/.claude/docs/ui.md`.
+- Lists that can grow past 100 rows, first-screen lazy loading, and layout shift live in the `performance` skill and `ui.md`. Check those there.

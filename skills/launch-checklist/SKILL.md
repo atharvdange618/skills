@@ -1,10 +1,10 @@
 ---
 name: launch-checklist
-description: Pre-launch audit for a website, web app, Expo mobile app, or Node/Express backend, including AI-based client projects. Runs the seo, web-quality-audit, and accessibility skills where they are installed, then checks the gaps no audit tool covers (legal pages, 404, analytics, forms, secrets, security headers, error monitoring) plus app security checks that switch on by feature (auth, payments, uploads, LLM calls, CORS, database role) and, for Expo, whether the change can ship as an OTA or needs a new store binary. Reports a pass/fail table before fixing anything. Triggers on /launch-checklist, and when the user says "ready to launch", "pre-launch check", "before I ship this", "go-live checklist", or "is this ready for production".
+description: Pre-launch audit for a website, web app, Expo mobile app, or Node/Express backend, including AI-based client projects. Runs the seo, web-quality-audit, and accessibility skills where they are installed, then checks the gaps no audit tool covers (legal pages, 404, analytics, forms, secrets, security headers, error monitoring, social proof, scarcity, pricing honesty, signup) plus app security checks that switch on by feature (auth, payments, uploads, LLM calls, CORS, database role) and, for Expo, whether the change can ship as an OTA or needs a new store binary. Reports a pass/fail table before fixing anything. Triggers on /launch-checklist, and when the user says "ready to launch", "pre-launch check", "before I ship this", "go-live checklist", or "is this ready for production".
 license: MIT
 metadata:
   author: Atharv
-  version: "1.4"
+  version: "1.6"
 ---
 
 # Launch Checklist
@@ -45,7 +45,11 @@ Same shape as `/ux-laws` and `/remove-vibecode`: find, report, ask, fix only wha
 | Mobile responsive (*web*) | Open the site at 375px and at a desktop width, live URL preferred. Check for horizontal scrolling, overlapping or clipped content, and tap targets under about 44px | No horizontal scroll at 375px, content reflows without overlap, nav and primary actions stay reachable and tappable. Detailed layout findings come from `web-quality-audit`; don't repeat its checks |
 | Image optimization (*web*) | Delegate to `web-quality-audit` for findings and the `performance` skill for fixes. Check the live page weight and the formats actually served | Images compressed and correctly sized: WebP or AVIF with fallbacks, `srcset` where sizes vary, no oversized hero or above-fold image. Budgets live in `performance`; this row reports the verdict against them, it does not restate them |
 | Page load speed (*web*) | Delegate to `web-quality-audit` on the live URL when deployed, else a local production build. Record LCP, CLS, and total page weight | Meets the `performance` budgets, with LCP under 2.5s as the `web-quality-audit` bar. `perf-review` covers runtime cost, not loading, so don't use it for this row |
-| Destructive actions | Find delete, cancel, and other irreversible actions in the UI | Each asks for confirmation, names what will be lost, and shows an error if it fails |
+| Destructive actions | Find delete, cancel, archive, and other destructive actions in the UI | Reversible ones (archive, delete to trash) happen at once with Undo (`app-patterns`). Irreversible ones ask for confirmation, name what will be lost, and show an error if they fail |
+| Social proof (*web*) | Testimonials, ratings, logos, user counts on the marketing or signup page | Proof sits next to the CTA it supports. Numbers are specific and come from real data or a source the user provided. Invented names, ratings, or counts fail. A portfolio with no proof marks this "needs a decision" |
+| Scarcity and urgency | Seat counts, stock, cohort caps, launch deadlines, countdown timers | Skip if the page shows no limit or timer. A limit shown in the UI matches live data. At zero the action closes or becomes a waitlist. A timer that resets on refresh fails |
+| Pricing honesty | Pricing page, strikethrough prices, "was" amounts | A crossed-out price is a real price that was charged, or the row is skipped. Invented anchors fail |
+| Try before signup (*web*) | First-run or landing path into the product | Needs a decision when the product cannot run without an account. Where it can: the visitor completes the core action before email, card, or phone |
 | FAQ | Look for a FAQ section or page | Needs a decision: useful for products and services, skip for a portfolio or blog |
 
 ## Expo / store ship gate
