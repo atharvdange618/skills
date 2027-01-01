@@ -2,7 +2,7 @@
 
 [![skills.sh](https://skills.sh/b/atharvdange618/skills)](https://skills.sh/atharvdange618/skills)
 
-Agent skills I use to audit a codebase before it ships, plus the video edit grammar I use when cutting footage. They work in Claude Code, OpenCode, Codex, Cursor, and any other agent the `skills` CLI supports.
+Agent skills I use to audit a codebase before it ships, plus a SaaS pricing and growth skill and the video edit grammar I use when cutting footage. They work in Claude Code, OpenCode, Codex, Cursor, and any other agent the `skills` CLI supports.
 
 ## Install
 
@@ -37,6 +37,7 @@ Plugin skills are prefixed with the plugin name, so `/ux-laws` becomes `/atharv-
 | `project-docs` | Generates or refreshes a project's `docs/` folder: architecture, system design, database design, tech stack, product docs, a decisions log backfilled from git history, and personal project learnings. |
 | `remove-vibecode` | Finds the visual, type, and copy tells that make a React, Next.js, Tailwind, or React Native/Expo app look AI-generated, then fixes the ones you pick. |
 | `repo-status` | Read-only status report built from recent and open PRs, open issues, roadmap files and context notes, ranked into next steps. |
+| `saas-growth` | Finds the weakest term in a SaaS product's revenue and recommends changes to pricing, plans, trial email, churn or acquisition, drawn from Patrick McKenzie's essays. |
 | `ux-laws` | Audits a React, Next.js or Tailwind codebase against core UX laws, including choice, progress, trust, and plain language, and offers to fix the violations you pick. |
 | `video-edit-grammar` | Picks and applies 20 editing techniques for cuts, movement, sound, and look: J-cut, L-cut, match cut, jump cut, punch-in, speed ramp, masking, and the rest. |
 
