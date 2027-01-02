@@ -6,13 +6,13 @@
     "url": "https://github.com/atharvdange618"
   },
   "metadata": {
-    "description": "Audit and workflow skills for shipping web and mobile apps, plus video edit grammar for cuts, movement, sound, and look."
+    "description": "Audit and workflow skills for web and mobile apps, plus technical writing and video editing."
   },
   "plugins": [
     {
       "name": "atharv-skills",
       "source": "./",
-      "description": "Twelve skills: nine that audit a codebase before it ships, product judgment, SaaS pricing and growth, and video edit grammar for cuts, movement, sound, and look.",
+      "description": "Skills for code audits, product judgment, SaaS growth, technical writing, and video editing.",
       "author": {
         "name": "Atharv Dange",
         "url": "https://github.com/atharvdange618"
